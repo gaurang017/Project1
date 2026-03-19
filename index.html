@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>A Story About You — Ushashi ❤️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Cinzel:wght@400;500;600&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   CSS CUSTOM PROPERTIES — DESIGN TOKENS
+   ============================================================ */
+:root {
+  --color-bg:         #000000;
+  --color-ink:        #ffffff;
+  --color-rose:       #f4a0b5;
+  --color-rose-deep:  #d4607a;
+  --color-rose-glow:  rgba(244, 160, 181, 0.35);
+  --color-gold:       #e8c97a;
+  --color-gold-dim:   rgba(232, 201, 122, 0.15);
+  --color-dim:        rgba(255,255,255,0.55);
+  --color-panel:      rgba(5, 3, 10, 0.88);
+  --color-panel-border: rgba(244, 160, 181, 0.25);
+
+  --font-display:     'Cinzel', serif;
+  --font-body:        'Cormorant Garamond', serif;
+  --font-ui:          'Lato', sans-serif;
+
+  --ease-out-expo:    cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-sine: cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after {
+  margin: 0; padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 18px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  cursor: default;
+  user-select: none;
+}
+
+/* ============================================================
+   AUDIO ENGINE
+   ============================================================ */
+#audio-btn {
+  position: fixed;
+  top: 18px; right: 22px;
+  z-index: 9999;
+  background: rgba(0,0,0,0.55);
+  border: 1px solid var(--color-panel-border);
+  border-radius: 50%;
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: background 0.3s, box-shadow 0.3s;
+  font-size: 16px;
+}
+#audio-btn:hover { background: rgba(244,160,181,0.18); box-shadow: 0 0 12px var(--color-rose-glow); }
+
+/* ============================================================
+   PROGRESS BAR
+   ============================================================ */
+#progress-bar-wrap {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  z-index: 9998;
+  background: rgba(255,255,255,0.06);
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+#progress-bar-wrap.visible { opacity: 1; }
+#progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-rose-deep), var(--color-rose), var(--color-gold));
+  width: 0%;
+  transition: width 0.7s var(--ease-out-expo);
+}
+
+/* ============================================================
+   STAGE (full-screen canvas)
+   ============================================================ */
+#stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* ============================================================
+   SCENE BACKGROUNDS
+   ============================================================ */
+.scene-bg {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+  will-change: opacity;
+  pointer-events: none;
+}
+.scene-bg.active { opacity: 1; }
+
+/* Scene-specific backgrounds */
+#bg-intro {
+  background: #000;
+}
+#bg-feeling {
+  background: radial-gradient(ellipse 80% 60% at 50% 60%, #1a0a10 0%, #000 100%);
+}
+#bg-realization {
+  background: radial-gradient(ellipse 90% 70% at 30% 40%, #0d0815 0%, #000 100%);
+}
+#bg-emotion {
+  background: radial-gradient(ellipse 100% 80% at 70% 30%, #100810 0%, #000 100%);
+}
+#bg-reality {
+  background: radial-gradient(ellipse 80% 60% at 50% 50%, #0a0d14 0%, #000 100%);
+}
+#bg-choice {
+  background: radial-gradient(ellipse 70% 50% at 50% 50%, #150a0d 0%, #000 100%);
+}
+#bg-deep {
+  background: radial-gradient(ellipse 90% 70% at 50% 50%, #180a12 0%, #000 100%);
+}
+#bg-buildup {
+  background: radial-gradient(ellipse 80% 60% at 50% 40%, #0e0610 0%, #000 100%);
+}
+#bg-question {
+  background: radial-gradient(ellipse 100% 100% at 50% 50%, #1a0510 0%, #0a0208 60%, #000 100%);
+}
+#bg-ending {
+  background: radial-gradient(ellipse 100% 100% at 50% 50%, #1f0815 0%, #000 100%);
+}
+
+/* Floating petal / star particles per bg */
+.particle-field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* ============================================================
+   CANVAS for particle effects
+   ============================================================ */
+#particle-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ============================================================
+   CINEMATIC BARS
+   ============================================================ */
+#cinema-top, #cinema-bottom {
+  position: fixed;
+  left: 0; right: 0;
+  height: 0;
+  background: #000;
+  z-index: 800;
+  transition: height 0.7s var(--ease-out-expo);
+}
+#cinema-top { top: 0; }
+#cinema-bottom { bottom: 0; }
+.cinematic-mode #cinema-top,
+.cinematic-mode #cinema-bottom { height: 60px; }
+@media (max-width: 600px) {
+  .cinematic-mode #cinema-top,
+  .cinematic-mode #cinema-bottom { height: 36px; }
+}
+
+/* ============================================================
+   SCENE TITLE OVERLAY
+   ============================================================ */
+#scene-title {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0.94);
+  z-index: 600;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease, transform 0.8s var(--ease-out-expo);
+}
+#scene-title.visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+#scene-title-text {
+  font-family: var(--font-display);
+  font-size: clamp(13px, 1.5vw, 18px);
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--color-rose);
+  opacity: 0.75;
+}
+#scene-title-main {
+  font-family: var(--font-body);
+  font-size: clamp(28px, 5vw, 64px);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--color-ink);
+  margin-top: 8px;
+  line-height: 1.2;
+}
+
+/* ============================================================
+   FULL-SCREEN INTRO TEXT
+   ============================================================ */
+#intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  gap: 0;
+}
+.intro-line {
+  font-family: var(--font-body);
+  font-size: clamp(20px, 3.5vw, 46px);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--color-ink);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 1.1s ease, transform 1.1s var(--ease-out-expo);
+  padding: 0 24px;
+  line-height: 1.5;
+}
+.intro-line.show { opacity: 1; transform: translateY(0); }
+.intro-line.hide { opacity: 0; transform: translateY(-18px); }
+.intro-line.accent {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 4vw, 56px);
+  letter-spacing: 0.05em;
+  color: var(--color-rose);
+  font-style: normal;
+}
+.intro-line small {
+  font-size: 0.6em;
+  color: var(--color-rose);
+}
+
+/* ============================================================
+   DIALOGUE BOX (VISUAL NOVEL STYLE)
+   ============================================================ */
+#dialogue-wrap {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 700;
+  padding: 0 clamp(12px, 4vw, 48px) clamp(16px, 3vw, 32px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s ease, transform 0.7s var(--ease-out-expo);
+}
+#dialogue-wrap.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: all;
+}
+
+#dialogue-box {
+  background: var(--color-panel);
+  border: 1px solid var(--color-panel-border);
+  border-radius: 14px 14px 10px 10px;
+  padding: clamp(20px, 3vw, 36px) clamp(22px, 4vw, 48px);
+  backdrop-filter: blur(28px) saturate(1.4);
+  -webkit-backdrop-filter: blur(28px) saturate(1.4);
+  box-shadow:
+    0 -4px 60px rgba(244, 160, 181, 0.08),
+    0 0 0 1px rgba(255,255,255,0.04) inset,
+    0 2px 0 rgba(244,160,181,0.15) inset;
+  position: relative;
+  overflow: hidden;
+}
+
+/* top glow line */
+#dialogue-box::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 15%; right: 15%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-rose), transparent);
+  opacity: 0.7;
+}
+
+#speaker-name {
+  font-family: var(--font-display);
+  font-size: clamp(11px, 1.2vw, 14px);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--color-rose);
+  margin-bottom: 10px;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  min-height: 18px;
+}
+#speaker-name.show { opacity: 1; }
+
+#dialogue-text {
+  font-family: var(--font-body);
+  font-size: clamp(17px, 2.2vw, 26px);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.75;
+  color: rgba(255,255,255,0.92);
+  min-height: clamp(60px, 8vw, 100px);
+  letter-spacing: 0.01em;
+}
+
+#dialogue-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: var(--color-rose);
+  margin-left: 3px;
+  vertical-align: middle;
+  animation: blink 0.9s step-end infinite;
+  opacity: 0;
+  border-radius: 1px;
+}
+#dialogue-cursor.active { opacity: 1; }
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+#dialogue-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+  gap: 14px;
+}
+
+/* Next button */
+#btn-next {
+  font-family: var(--font-display);
+  font-size: clamp(10px, 1.1vw, 13px);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-rose);
+  background: transparent;
+  border: 1px solid rgba(244,160,181,0.35);
+  border-radius: 30px;
+  padding: 9px 26px;
+  cursor: pointer;
+  transition: background 0.3s, box-shadow 0.3s, border-color 0.3s, transform 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  opacity: 0;
+  pointer-events: none;
+}
+#btn-next.visible {
+  opacity: 1;
+  pointer-events: all;
+}
+#btn-next:hover {
+  background: rgba(244,160,181,0.12);
+  box-shadow: 0 0 22px rgba(244,160,181,0.25);
+  border-color: rgba(244,160,181,0.65);
+  transform: translateX(2px);
+}
+#btn-next:active { transform: translateX(2px) scale(0.97); }
+#btn-next svg { width: 14px; height: 14px; transition: transform 0.25s; }
+#btn-next:hover svg { transform: translateX(3px); }
+
+/* Line indicator dots */
+#line-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.ldot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.18);
+  transition: background 0.4s, transform 0.4s;
+}
+.ldot.active { background: var(--color-rose); transform: scale(1.3); }
+
+/* ============================================================
+   CHOICE BUTTONS
+   ============================================================ */
+#choices-wrap {
+  position: fixed;
+  z-index: 750;
+  bottom: clamp(160px, 20vw, 220px);
+  left: 0; right: 0;
+  display: flex;
+  justify-content: center;
+  gap: clamp(12px, 3vw, 28px);
+  padding: 0 24px;
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+  transition: opacity 0.6s ease, transform 0.6s var(--ease-out-expo);
+  flex-wrap: wrap;
+}
+#choices-wrap.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: all;
+}
+
+.choice-btn {
+  font-family: var(--font-display);
+  font-size: clamp(12px, 1.4vw, 15px);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: clamp(12px, 1.8vw, 18px) clamp(28px, 5vw, 54px);
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.35s var(--ease-out-expo);
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.choice-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.08), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.choice-btn:hover::before { opacity: 1; }
+
+.choice-btn.yes {
+  background: linear-gradient(135deg, #d4607a, #c04060);
+  border: 1px solid rgba(244,160,181,0.5);
+  color: #fff;
+  box-shadow: 0 4px 40px rgba(212, 96, 122, 0.35);
+}
+.choice-btn.yes:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 8px 60px rgba(212, 96, 122, 0.55);
+}
+
+.choice-btn.always {
+  background: linear-gradient(135deg, #a03050, #801030);
+  border: 1px solid rgba(244,160,181,0.4);
+  color: #fff;
+  box-shadow: 0 4px 40px rgba(160, 48, 80, 0.35);
+}
+.choice-btn.always:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 8px 60px rgba(160, 48, 80, 0.55);
+}
+
+.choice-btn.no {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: rgba(255,255,255,0.5);
+}
+.choice-btn.no:hover {
+  border-color: rgba(255,255,255,0.4);
+  color: rgba(255,255,255,0.8);
+}
+
+.choice-btn.stay {
+  background: linear-gradient(135deg, #d4607a, #b04060);
+  border: 1px solid rgba(244,160,181,0.5);
+  color: #fff;
+  box-shadow: 0 4px 40px rgba(212,96,122,0.3);
+}
+.choice-btn.stay:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 8px 60px rgba(212,96,122,0.5);
+}
+
+.choice-btn.leave {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: rgba(255,255,255,0.45);
+}
+.choice-btn.leave:hover {
+  border-color: rgba(255,255,255,0.35);
+  color: rgba(255,255,255,0.7);
+}
+
+/* Ripple on click */
+.choice-btn .ripple {
+  position: absolute;
+  border-radius: 50%;
+  transform: scale(0);
+  background: rgba(255,255,255,0.2);
+  animation: ripple-anim 0.6s linear;
+  pointer-events: none;
+}
+@keyframes ripple-anim {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* NO button flee effect */
+.choice-btn.fleeing {
+  transition: left 0.15s ease, top 0.15s ease, transform 0.15s ease !important;
+  position: fixed !important;
+}
+
+/* ============================================================
+   REACTIVE OVERLAY (screen pulse on NO)
+   ============================================================ */
+#reactive-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 780;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+#reactive-overlay.pulse {
+  background: radial-gradient(circle, rgba(244,160,181,0.08), transparent 70%);
+  animation: pulse-once 0.5s ease forwards;
+}
+@keyframes pulse-once {
+  0%   { opacity: 0; }
+  40%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ============================================================
+   ENDING SCREEN
+   ============================================================ */
+#ending-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.5s ease;
+  text-align: center;
+  padding: 40px;
+  gap: 0;
+}
+#ending-screen.visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+#ending-thanks {
+  font-family: var(--font-body);
+  font-size: clamp(18px, 3vw, 36px);
+  font-weight: 300;
+  font-style: italic;
+  color: rgba(255,255,255,0.9);
+  margin-bottom: 48px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 1.2s ease 0.5s, transform 1.2s var(--ease-out-expo) 0.5s;
+}
+#ending-screen.visible #ending-thanks { opacity: 1; transform: translateY(0); }
+
+#forever-text {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 7vw, 96px);
+  letter-spacing: 0.12em;
+  background: linear-gradient(135deg, var(--color-rose), var(--color-gold), var(--color-rose));
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-shift 4s ease infinite, pulse-scale 2.8s ease-in-out infinite;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 1.4s ease 1.2s, transform 1.4s var(--ease-out-expo) 1.2s;
+  text-align: center;
+}
+#ending-screen.visible #forever-text { opacity: 1; transform: scale(1); }
+
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50%       { background-position: 100% 50%; }
+}
+@keyframes pulse-scale {
+  0%, 100% { transform: scale(1);    filter: brightness(1); }
+  50%       { transform: scale(1.03); filter: brightness(1.15); }
+}
+
+#ending-subtitle {
+  font-family: var(--font-body);
+  font-size: clamp(14px, 2vw, 20px);
+  font-weight: 300;
+  color: var(--color-dim);
+  margin-top: 28px;
+  letter-spacing: 0.08em;
+  opacity: 0;
+  transition: opacity 1.2s ease 2.2s;
+}
+#ending-screen.visible #ending-subtitle { opacity: 1; }
+
+/* Hearts rain on ending */
+.heart-rain {
+  position: fixed;
+  top: -40px;
+  font-size: clamp(14px, 2vw, 22px);
+  animation: heart-fall linear forwards;
+  pointer-events: none;
+  z-index: 901;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 6px var(--color-rose));
+}
+@keyframes heart-fall {
+  0%   { transform: translateY(0) rotate(0deg) scale(1);   opacity: 0.9; }
+  80%  { opacity: 0.7; }
+  100% { transform: translateY(110vh) rotate(360deg) scale(0.8); opacity: 0; }
+}
+
+/* ============================================================
+   SCREEN FLASH / VIGNETTE
+   ============================================================ */
+#vignette {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.72) 100%);
+  pointer-events: none;
+  z-index: 3;
+}
+#flash {
+  position: fixed;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 850;
+  transition: opacity 0.15s ease;
+}
+#flash.on { opacity: 0.18; }
+
+/* ============================================================
+   SCENE DECORATIVE ELEMENTS
+   ============================================================ */
+/* floating hearts in deep-feelings scene */
+.float-heart {
+  position: absolute;
+  font-size: clamp(10px, 1.5vw, 18px);
+  color: var(--color-rose);
+  opacity: 0;
+  animation: floatUp 6s ease-in-out infinite;
+  pointer-events: none;
+  filter: drop-shadow(0 0 5px var(--color-rose));
+}
+@keyframes floatUp {
+  0%   { opacity: 0; transform: translateY(0) scale(0.8); }
+  15%  { opacity: 0.7; }
+  80%  { opacity: 0.4; }
+  100% { opacity: 0; transform: translateY(-120px) scale(1.1); }
+}
+
+/* Glowing orbs */
+.glow-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  pointer-events: none;
+  opacity: 0.22;
+  animation: orb-drift 12s ease-in-out infinite;
+}
+@keyframes orb-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%       { transform: translate(20px, -15px) scale(1.05); }
+  66%       { transform: translate(-15px, 10px) scale(0.97); }
+}
+
+/* Stars */
+.star-field-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  animation: star-twinkle ease-in-out infinite;
+}
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(1); }
+  50%       { opacity: 0.85; transform: scale(1.4); }
+}
+
+/* ============================================================
+   CINEMATIC QUESTION OVERLAY
+   ============================================================ */
+#question-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 520;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  padding: 24px;
+  text-align: center;
+  gap: 0;
+}
+#question-overlay.visible { opacity: 1; }
+
+#question-main {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 5.5vw, 72px);
+  font-weight: 500;
+  color: var(--color-rose);
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  text-shadow: 0 0 60px rgba(244,160,181,0.5), 0 0 120px rgba(244,160,181,0.25);
+  animation: question-glow 3s ease-in-out infinite;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 1.2s ease, transform 1.2s var(--ease-out-expo);
+}
+#question-overlay.visible #question-main { opacity: 1; transform: scale(1); }
+
+@keyframes question-glow {
+  0%, 100% { text-shadow: 0 0 40px rgba(244,160,181,0.4), 0 0 80px rgba(244,160,181,0.2); }
+  50%       { text-shadow: 0 0 80px rgba(244,160,181,0.7), 0 0 160px rgba(244,160,181,0.35); }
+}
+
+#question-sub {
+  font-family: var(--font-body);
+  font-size: clamp(16px, 2.4vw, 28px);
+  font-weight: 300;
+  font-style: italic;
+  color: rgba(255,255,255,0.75);
+  margin-top: 20px;
+  line-height: 1.6;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 1s ease 0.5s, transform 1s var(--ease-out-expo) 0.5s;
+}
+#question-overlay.visible #question-sub { opacity: 1; transform: translateY(0); }
+
+/* ============================================================
+   PLAYFUL NO MESSAGE
+   ============================================================ */
+#no-message {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  z-index: 790;
+  background: var(--color-panel);
+  border: 1px solid var(--color-panel-border);
+  border-radius: 16px;
+  padding: 28px 40px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease, transform 0.5s var(--ease-out-expo);
+  backdrop-filter: blur(20px);
+}
+#no-message.visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  pointer-events: all;
+}
+#no-message p {
+  font-family: var(--font-body);
+  font-size: clamp(16px, 2vw, 22px);
+  font-style: italic;
+  color: rgba(255,255,255,0.88);
+  line-height: 1.6;
+}
+#no-message .nm-icon { font-size: 2.4em; margin-bottom: 14px; }
+#btn-continue-story {
+  margin-top: 20px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 10px 28px;
+  border-radius: 40px;
+  border: 1px solid rgba(244,160,181,0.4);
+  background: rgba(244,160,181,0.12);
+  color: var(--color-rose);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+#btn-continue-story:hover {
+  background: rgba(244,160,181,0.22);
+  box-shadow: 0 0 20px rgba(244,160,181,0.3);
+}
+
+/* ============================================================
+   TOUCH / CLICK HINT
+   ============================================================ */
+#click-hint {
+  position: fixed;
+  bottom: clamp(190px, 25vw, 260px);
+  right: clamp(24px, 5vw, 60px);
+  z-index: 720;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.28);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+#click-hint.show { opacity: 1; }
+#click-hint-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--color-rose);
+  animation: hint-pulse 1.6s ease-in-out infinite;
+}
+@keyframes hint-pulse {
+  0%, 100% { transform: scale(1);   opacity: 0.6; }
+  50%       { transform: scale(1.5); opacity: 1; }
+}
+
+/* ============================================================
+   LOADING SCREEN
+   ============================================================ */
+#loading-screen {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  transition: opacity 1.2s ease;
+}
+#loading-screen.fade-out { opacity: 0; pointer-events: none; }
+
+#loading-logo {
+  font-family: var(--font-display);
+  font-size: clamp(13px, 1.6vw, 16px);
+  letter-spacing: 0.4em;
+  color: rgba(244,160,181,0.6);
+  text-transform: uppercase;
+}
+#loading-bar-wrap {
+  width: 180px;
+  height: 1px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 1px;
+  overflow: hidden;
+}
+#loading-bar-inner {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-rose-deep), var(--color-rose));
+  width: 0%;
+  border-radius: 1px;
+  transition: width 0.4s ease;
+}
+#loading-heart {
+  font-size: 28px;
+  animation: pulse-beat 1.1s ease-in-out infinite;
+  filter: drop-shadow(0 0 10px var(--color-rose));
+}
+@keyframes pulse-beat {
+  0%, 100% { transform: scale(1); }
+  30%       { transform: scale(1.18); }
+  60%       { transform: scale(0.95); }
+}
+
+/* ============================================================
+   RESPONSIVE TWEAKS
+   ============================================================ */
+@media (max-width: 480px) {
+  #dialogue-box { padding: 18px 18px 16px; }
+  #dialogue-text { font-size: 16px; min-height: 72px; }
+  #btn-next { padding: 9px 20px; font-size: 10px; }
+  #choices-wrap { bottom: 180px; }
+  #question-main { font-size: 28px; }
+  #forever-text { font-size: 36px; }
+}
+
+/* ============================================================
+   UTILITY CLASSES
+   ============================================================ */
+.hidden { display: none !important; }
+.no-transition { transition: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ========================
+  LOADING SCREEN
+========================= -->
+<div id="loading-screen">
+  <div id="loading-heart">❤️</div>
+  <div id="loading-logo">A Story About You</div>
+  <div id="loading-bar-wrap">
+    <div id="loading-bar-inner"></div>
+  </div>
+</div>
+
+<!-- ========================
+  AUDIO
+========================= -->
+<button id="audio-btn" title="Toggle music" aria-label="Toggle background music">🎵</button>
+
+<!-- Programmatic audio via Web Audio API -->
+<audio id="bg-music" loop></audio>
+
+<!-- ========================
+  PROGRESS BAR
+========================= -->
+<div id="progress-bar-wrap">
+  <div id="progress-bar"></div>
+</div>
+
+<!-- ========================
+  CINEMATIC BARS
+========================= -->
+<div id="cinema-top"></div>
+<div id="cinema-bottom"></div>
+
+<!-- ========================
+  PARTICLE CANVAS
+========================= -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- ========================
+  STAGE / SCENE BACKGROUNDS
+========================= -->
+<div id="stage">
+  <!-- Vignette overlay -->
+  <div id="vignette"></div>
+  <!-- Flash effect -->
+  <div id="flash"></div>
+
+  <!-- Scene backgrounds -->
+  <div class="scene-bg" id="bg-intro"></div>
+  <div class="scene-bg" id="bg-feeling">
+    <div class="glow-orb" style="width:400px;height:400px;background:radial-gradient(circle,#4a1020,transparent);left:10%;top:20%"></div>
+    <div class="glow-orb" style="width:300px;height:300px;background:radial-gradient(circle,#1a0820,transparent);right:15%;bottom:25%;animation-delay:-4s"></div>
+  </div>
+  <div class="scene-bg" id="bg-realization">
+    <div class="glow-orb" style="width:500px;height:500px;background:radial-gradient(circle,#2a0830,transparent);right:5%;top:10%;animation-delay:-2s"></div>
+  </div>
+  <div class="scene-bg" id="bg-emotion">
+    <div class="glow-orb" style="width:450px;height:450px;background:radial-gradient(circle,#3a0818,transparent);left:20%;bottom:10%"></div>
+    <div class="glow-orb" style="width:350px;height:350px;background:radial-gradient(circle,#1a0a28,transparent);right:10%;top:20%;animation-delay:-6s"></div>
+  </div>
+  <div class="scene-bg" id="bg-reality">
+    <div class="glow-orb" style="width:600px;height:600px;background:radial-gradient(circle,#0e1530,transparent);left:50%;top:50%;transform:translate(-50%,-50%)"></div>
+  </div>
+  <div class="scene-bg" id="bg-choice">
+    <div class="glow-orb" style="width:400px;height:400px;background:radial-gradient(circle,#3a0818,transparent);left:50%;top:50%;transform:translate(-50%,-50%)"></div>
+  </div>
+  <div class="scene-bg" id="bg-deep">
+    <div class="glow-orb" style="width:500px;height:500px;background:radial-gradient(circle,#4a0a20,transparent);left:50%;top:50%;transform:translate(-50%,-50%)"></div>
+    <div id="heart-field-container"></div>
+  </div>
+  <div class="scene-bg" id="bg-buildup">
+    <div class="glow-orb" style="width:600px;height:600px;background:radial-gradient(circle,#200830,transparent);left:50%;top:50%;transform:translate(-50%,-50%);opacity:0.3"></div>
+  </div>
+  <div class="scene-bg" id="bg-question">
+    <div class="glow-orb" style="width:700px;height:700px;background:radial-gradient(circle,#3a0818,transparent);left:50%;top:50%;transform:translate(-50%,-50%);opacity:0.35;animation-duration:8s"></div>
+    <div class="glow-orb" style="width:400px;height:400px;background:radial-gradient(circle,#1a0530,transparent);left:20%;bottom:20%;animation-delay:-3s"></div>
+  </div>
+  <div class="scene-bg" id="bg-ending">
+    <div class="glow-orb" style="width:800px;height:800px;background:radial-gradient(circle,#4a0f20,transparent);left:50%;top:50%;transform:translate(-50%,-50%);opacity:0.4;animation-duration:6s"></div>
+  </div>
+</div>
+
+<!-- ========================
+  SCENE TITLE
+========================= -->
+<div id="scene-title">
+  <div id="scene-title-text"></div>
+  <div id="scene-title-main"></div>
+</div>
+
+<!-- ========================
+  INTRO FULL-SCREEN TEXT
+========================= -->
+<div id="intro-overlay">
+  <div class="intro-line" id="il-1">This is not just a website…</div>
+  <div class="intro-line" id="il-2">This is a story.</div>
+  <div class="intro-line" id="il-3">A story… about you.</div>
+  <div class="intro-line accent" id="il-4">Hi Ushashi ❤️</div>
+</div>
+
+<!-- ========================
+  DIALOGUE BOX
+========================= -->
+<div id="dialogue-wrap">
+  <div id="dialogue-box">
+    <div id="speaker-name"></div>
+    <div id="dialogue-text"><span id="dialogue-text-inner"></span><span id="dialogue-cursor" class="active"></span></div>
+    <div id="dialogue-footer">
+      <div id="line-dots"></div>
+      <button id="btn-next">
+        Continue
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================
+  CLICK HINT
+========================= -->
+<div id="click-hint">
+  <div id="click-hint-dot"></div>
+  <span>tap to continue</span>
+</div>
+
+<!-- ========================
+  CHOICE BUTTONS
+========================= -->
+<div id="choices-wrap"></div>
+
+<!-- ========================
+  CINEMATIC QUESTION
+========================= -->
+<div id="question-overlay">
+  <div id="question-main">Ushashi…<br>Will you be my life partner?</div>
+  <div id="question-sub">Will you walk through life with me…<br>through every up and every down?</div>
+</div>
+
+<!-- ========================
+  PLAYFUL NO MESSAGE
+========================= -->
+<div id="no-message">
+  <div class="nm-icon">🥺</div>
+  <p>I can't imagine that…<br>let's continue together.</p>
+  <button id="btn-continue-story">Continue Our Story →</button>
+</div>
+
+<!-- ========================
+  REACTIVE OVERLAY
+========================= -->
+<div id="reactive-overlay"></div>
+
+<!-- ========================
+  ENDING SCREEN
+========================= -->
+<div id="ending-screen">
+  <div id="ending-thanks">Thank you Ushashi ❤️<br>This is just the beginning of our story.</div>
+  <div id="forever-text">U + Me = Forever</div>
+  <div id="ending-subtitle">and so the story begins…</div>
+</div>
+
+<!-- ========================
+  MAIN JAVASCRIPT ENGINE
+========================= -->
+<script>
+/* ============================================================
+   GAME ENGINE — ROMANTIC VISUAL NOVEL
+   ============================================================
+   Modules:
+     1. AudioEngine       — Web Audio API ambient music
+     2. ParticleEngine    — Canvas-based particles
+     3. TypewriterEngine  — Animated dialogue typing
+     4. SceneManager      — Scene transition system
+     5. DialogueSystem    — Dialogue queue + next logic
+     6. ChoiceSystem      — Interactive choice buttons
+     7. StoryData         — All scenes & dialogue
+     8. ProgressTracker   — Progress bar
+     9. GameController    — Master orchestrator
+   ============================================================ */
+
+'use strict';
+
+/* ============================================================
+   1. AUDIO ENGINE — Web Audio API
+   ============================================================ */
+const AudioEngine = (() => {
+  let ctx = null;
+  let masterGain = null;
+  let muted = false;
+  let started = false;
+  let oscillators = [];
+  let lfoNodes = [];
+
+  // Soft ambient music using oscillators & filters
+  function buildMusic() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+
+    masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(0, ctx.currentTime);
+    masterGain.gain.linearRampToValueAtTime(0.06, ctx.currentTime + 4);
+    masterGain.connect(ctx.destination);
+
+    const reverb = ctx.createConvolver();
+    const revLen = ctx.sampleRate * 3;
+    const revBuf = ctx.createBuffer(2, revLen, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = revBuf.getChannelData(ch);
+      for (let i = 0; i < revLen; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / revLen, 2.5);
+      }
+    }
+    reverb.buffer = revBuf;
+    reverb.connect(masterGain);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 800;
+    filter.Q.value = 0.8;
+    filter.connect(reverb);
+
+    // Harmonic frequencies — soft romantic chord (D minor pentatonic-ish)
+    const freqs = [146.83, 174.61, 196.00, 220.00, 261.63, 293.66, 220.00, 174.61];
+    const gains  = [0.14,   0.10,   0.08,   0.09,   0.07,   0.05,   0.06,   0.08];
+
+    freqs.forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const g   = ctx.createGain();
+      const lfo = ctx.createOscillator();
+      const lfoG = ctx.createGain();
+
+      osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+      osc.frequency.value = f;
+
+      lfo.type = 'sine';
+      lfo.frequency.value = 0.07 + i * 0.013;
+      lfoG.gain.value = f * 0.004;
+      lfo.connect(lfoG);
+      lfoG.connect(osc.frequency);
+
+      g.gain.value = gains[i] * 0.5;
+      osc.connect(g);
+      g.connect(filter);
+
+      // stagger start
+      const startDelay = i * 0.8;
+      osc.start(ctx.currentTime + startDelay);
+      lfo.start(ctx.currentTime + startDelay);
+
+      oscillators.push(osc);
+      lfoNodes.push(lfo);
+    });
+
+    // Sub bass pad
+    const bass = ctx.createOscillator();
+    const bassG = ctx.createGain();
+    const bassFilter = ctx.createBiquadFilter();
+    bass.type = 'sine';
+    bass.frequency.value = 73.42;
+    bassFilter.type = 'lowpass';
+    bassFilter.frequency.value = 200;
+    bassG.gain.value = 0.18;
+    bass.connect(bassFilter);
+    bassFilter.connect(bassG);
+    bassG.connect(masterGain);
+    bass.start(ctx.currentTime + 1);
+    oscillators.push(bass);
+
+    started = true;
+  }
+
+  function toggle() {
+    if (!started) { buildMusic(); muted = false; return; }
+    muted = !muted;
+    if (!masterGain) return;
+    if (muted) {
+      masterGain.gain.setTargetAtTime(0, ctx.currentTime, 0.5);
+    } else {
+      if (ctx.state === 'suspended') ctx.resume();
+      masterGain.gain.setTargetAtTime(0.06, ctx.currentTime, 0.8);
+    }
+  }
+
+  function start() {
+    if (!started) buildMusic();
+  }
+
+  function isMuted() { return muted; }
+
+  return { toggle, start, isMuted };
+})();
+
+/* ============================================================
+   2. PARTICLE ENGINE — Canvas particles
+   ============================================================ */
+const ParticleEngine = (() => {
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0;
+  let particles = [];
+  let mode = 'stars'; // 'stars' | 'petals' | 'hearts' | 'burst'
+  let burstQueue = [];
+  let raf = null;
+  let active = false;
+
+  class Particle {
+    constructor(type) {
+      this.type = type;
+      this.reset();
+    }
+    reset(burst = false) {
+      if (this.type === 'star') {
+        this.x = Math.random() * W;
+        this.y = burst ? H * 0.5 : Math.random() * H;
+        this.r = Math.random() * 1.4 + 0.3;
+        this.alpha = Math.random() * 0.5 + 0.1;
+        this.alphaSpeed = (Math.random() * 0.008 + 0.002) * (Math.random() < 0.5 ? 1 : -1);
+        this.vx = (Math.random() - 0.5) * 0.15;
+        this.vy = (Math.random() - 0.5) * 0.12;
+        this.color = Math.random() < 0.15 ? '#f4a0b5' : '#ffffff';
+      } else if (this.type === 'petal') {
+        this.x = Math.random() * W * 1.2 - W * 0.1;
+        this.y = -30;
+        this.r = Math.random() * 6 + 3;
+        this.alpha = Math.random() * 0.5 + 0.25;
+        this.vx = (Math.random() - 0.5) * 1.2;
+        this.vy = Math.random() * 1.2 + 0.5;
+        this.rot = Math.random() * Math.PI * 2;
+        this.rotSpeed = (Math.random() - 0.5) * 0.04;
+        this.sway = Math.random() * 0.4;
+        this.swayOffset = Math.random() * Math.PI * 2;
+        this.life = 1;
+      } else if (this.type === 'heart') {
+        this.x = Math.random() * W;
+        this.y = H + 20;
+        this.size = Math.random() * 16 + 8;
+        this.alpha = Math.random() * 0.6 + 0.2;
+        this.vx = (Math.random() - 0.5) * 0.8;
+        this.vy = -(Math.random() * 1.4 + 0.6);
+        this.life = 1;
+        this.rot = (Math.random() - 0.5) * 0.4;
+      } else if (this.type === 'burst') {
+        if (burstQueue.length) {
+          const b = burstQueue[0];
+          this.x = b.x; this.y = b.y;
+        } else {
+          this.x = W / 2; this.y = H / 2;
+        }
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 5 + 2;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.size = Math.random() * 8 + 3;
+        this.alpha = 1;
+        this.life = 1;
+        this.decay = Math.random() * 0.022 + 0.012;
+        this.color = Math.random() < 0.5 ? '#f4a0b5' : '#e8c97a';
+      }
+    }
+    update() {
+      if (this.type === 'star') {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.alpha += this.alphaSpeed;
+        if (this.alpha > 0.65 || this.alpha < 0.05) this.alphaSpeed *= -1;
+        this.alpha = Math.max(0.05, Math.min(0.65, this.alpha));
+        if (this.x < -5) this.x = W + 5;
+        if (this.x > W + 5) this.x = -5;
+        if (this.y < -5) this.y = H + 5;
+        if (this.y > H + 5) this.y = -5;
+      } else if (this.type === 'petal') {
+        this.x += this.vx + Math.sin(Date.now() * 0.001 + this.swayOffset) * this.sway;
+        this.y += this.vy;
+        this.rot += this.rotSpeed;
+        this.life -= 0.003;
+        this.alpha = Math.min(0.7, this.life * 2);
+        if (this.y > H + 40 || this.life <= 0) this.reset();
+      } else if (this.type === 'heart') {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.life -= 0.007;
+        this.alpha = this.life * 0.7;
+        if (this.y < -30 || this.life <= 0) this.reset();
+      } else if (this.type === 'burst') {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vy += 0.12; // gravity
+        this.life -= this.decay;
+        this.alpha = this.life;
+        this.vx *= 0.97;
+      }
+    }
+    draw() {
+      if (this.alpha <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = this.alpha;
+      if (this.type === 'star') {
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (this.type === 'petal') {
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rot);
+        ctx.fillStyle = '#f4a0b5';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, this.r * 0.6, this.r, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (this.type === 'heart') {
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rot);
+        ctx.fillStyle = '#f4a0b5';
+        ctx.font = `${this.size}px serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('❤', 0, 0);
+      } else if (this.type === 'burst') {
+        ctx.fillStyle = this.color;
+        ctx.shadowColor = this.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size * this.life, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function initMode(m) {
+    mode = m;
+    particles = [];
+    if (m === 'stars') {
+      for (let i = 0; i < 160; i++) particles.push(new Particle('star'));
+    } else if (m === 'petals') {
+      for (let i = 0; i < 55; i++) {
+        const p = new Particle('petal');
+        p.y = Math.random() * H; // pre-distribute
+        particles.push(p);
+      }
+    } else if (m === 'hearts') {
+      for (let i = 0; i < 40; i++) {
+        const p = new Particle('heart');
+        p.y = Math.random() * H;
+        p.life = Math.random();
+        particles.push(p);
+      }
+    } else if (m === 'burst') {
+      for (let i = 0; i < 120; i++) particles.push(new Particle('burst'));
+    }
+  }
+
+  function fireBurst(x, y) {
+    burstQueue.push({ x: x || W / 2, y: y || H / 2 });
+    for (let i = 0; i < 80; i++) {
+      const p = new Particle('burst');
+      particles.push(p);
+    }
+    setTimeout(() => burstQueue.shift(), 100);
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.update();
+      p.draw();
+      if (p.type === 'burst' && p.life <= 0) {
+        particles.splice(i, 1);
+      }
+    }
+    raf = requestAnimationFrame(loop);
+  }
+
+  function start() {
+    if (active) return;
+    active = true;
+    resize();
+    window.addEventListener('resize', resize);
+    initMode('stars');
+    loop();
+  }
+
+  function setMode(m) {
+    initMode(m);
+  }
+
+  return { start, setMode, fireBurst };
+})();
+
+/* ============================================================
+   3. TYPEWRITER ENGINE
+   ============================================================ */
+const TypewriterEngine = (() => {
+  let currentTimeout = null;
+  let currentText = '';
+  let currentIndex = 0;
+  let onComplete = null;
+  let isTyping = false;
+  let skipRequested = false;
+
+  const textEl = document.getElementById('dialogue-text-inner');
+  const cursor = document.getElementById('dialogue-cursor');
+
+  // Average typing speed with natural variation
+  const BASE_SPEED = 36; // ms per character
+
+  function getDelay(ch) {
+    if (ch === ',' || ch === ';') return BASE_SPEED * 5;
+    if (ch === '.' || ch === '!' || ch === '?') return BASE_SPEED * 7;
+    if (ch === '…') return BASE_SPEED * 9;
+    if (ch === ' ') return BASE_SPEED * 0.8;
+    return BASE_SPEED + (Math.random() * BASE_SPEED * 0.5 - BASE_SPEED * 0.25);
+  }
+
+  function typeChar() {
+    if (skipRequested) {
+      // instant complete
+      textEl.textContent = currentText;
+      isTyping = false;
+      skipRequested = false;
+      cursor.classList.add('active');
+      if (onComplete) onComplete();
+      return;
+    }
+    if (currentIndex >= currentText.length) {
+      isTyping = false;
+      cursor.classList.add('active');
+      if (onComplete) onComplete();
+      return;
+    }
+    const ch = currentText[currentIndex++];
+    textEl.textContent += ch;
+    currentTimeout = setTimeout(typeChar, getDelay(ch));
+  }
+
+  function type(text, cb) {
+    clearTimeout(currentTimeout);
+    currentText   = text;
+    currentIndex  = 0;
+    isTyping      = true;
+    skipRequested = false;
+    onComplete    = cb || null;
+    textEl.textContent = '';
+    cursor.classList.remove('active');
+    setTimeout(typeChar, 120);
+  }
+
+  function skip() {
+    if (isTyping) {
+      skipRequested = true;
+    }
+  }
+
+  function getIsTyping() { return isTyping; }
+
+  return { type, skip, getIsTyping };
+})();
+
+/* ============================================================
+   4. SCENE MANAGER
+   ============================================================ */
+const SceneManager = (() => {
+  const bgs = {};
+  let currentBg = null;
+
+  // Register all bg elements
+  ['intro','feeling','realization','emotion','reality','choice','deep','buildup','question','ending'].forEach(name => {
+    bgs[name] = document.getElementById('bg-' + name);
+  });
+
+  function transitionTo(name, duration = 1400) {
+    return new Promise(resolve => {
+      // fade out current
+      if (currentBg && currentBg !== bgs[name]) {
+        currentBg.classList.remove('active');
+      }
+      setTimeout(() => {
+        if (bgs[name]) {
+          bgs[name].classList.add('active');
+          currentBg = bgs[name];
+        }
+        resolve();
+      }, duration * 0.4);
+    });
+  }
+
+  function showSceneTitle(label, title, duration = 2800) {
+    return new Promise(resolve => {
+      const el     = document.getElementById('scene-title');
+      const elLbl  = document.getElementById('scene-title-text');
+      const elMain = document.getElementById('scene-title-main');
+      elLbl.textContent  = label;
+      elMain.textContent = title;
+      el.classList.add('visible');
+      setTimeout(() => {
+        el.classList.remove('visible');
+        setTimeout(resolve, 900);
+      }, duration);
+    });
+  }
+
+  return { transitionTo, showSceneTitle };
+})();
+
+/* ============================================================
+   5. DIALOGUE SYSTEM
+   ============================================================ */
+const DialogueSystem = (() => {
+  const wrap     = document.getElementById('dialogue-wrap');
+  const speakerEl = document.getElementById('speaker-name');
+  const nextBtn  = document.getElementById('btn-next');
+  const dotsWrap = document.getElementById('line-dots');
+  const clickHint = document.getElementById('click-hint');
+
+  let queue     = [];
+  let queueIdx  = 0;
+  let onFinish  = null;
+  let waiting   = false;
+
+  function buildDots(total, current) {
+    dotsWrap.innerHTML = '';
+    for (let i = 0; i < Math.min(total, 8); i++) {
+      const d = document.createElement('div');
+      d.className = 'ldot' + (i === current ? ' active' : '');
+      dotsWrap.appendChild(d);
+    }
+  }
+
+  function showNext() {
+    waiting = false;
+    nextBtn.classList.remove('visible');
+    clickHint.classList.remove('show');
+    if (queueIdx >= queue.length) {
+      // done
+      wrap.classList.remove('visible');
+      speakerEl.classList.remove('show');
+      if (onFinish) onFinish();
+      return;
+    }
+    const entry  = queue[queueIdx];
+    const speaker = entry.speaker || '';
+    const text    = entry.text || '';
+
+    speakerEl.textContent = speaker;
+    if (speaker) speakerEl.classList.add('show');
+    else speakerEl.classList.remove('show');
+
+    buildDots(queue.length, queueIdx);
+    queueIdx++;
+
+    TypewriterEngine.type(text, () => {
+      waiting = true;
+      nextBtn.classList.add('visible');
+      setTimeout(() => clickHint.classList.add('show'), 600);
+    });
+  }
+
+  function play(entries, cb) {
+    queue    = entries;
+    queueIdx = 0;
+    onFinish = cb || null;
+    waiting  = false;
+    wrap.classList.add('visible');
+    showNext();
+  }
+
+  function hide() {
+    wrap.classList.remove('visible');
+  }
+
+  function handleNext() {
+    if (TypewriterEngine.getIsTyping()) {
+      TypewriterEngine.skip();
+      return;
+    }
+    if (waiting) showNext();
+  }
+
+  // Bind next button
+  nextBtn.addEventListener('click', handleNext);
+
+  // Click anywhere on dialogue box to continue
+  document.getElementById('dialogue-box').addEventListener('click', handleNext);
+
+  // Keyboard
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowRight') {
+      e.preventDefault();
+      handleNext();
+    }
+  });
+
+  return { play, hide };
+})();
+
+/* ============================================================
+   6. CHOICE SYSTEM
+   ============================================================ */
+const ChoiceSystem = (() => {
+  const wrap = document.getElementById('choices-wrap');
+
+  function show(choices) {
+    wrap.innerHTML = '';
+    choices.forEach(choice => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn ' + (choice.cls || '');
+      btn.textContent = choice.label;
+      btn.addEventListener('click', e => {
+        addRipple(btn, e);
+        setTimeout(() => {
+          hide();
+          if (choice.action) choice.action();
+        }, 200);
+      });
+      wrap.appendChild(btn);
+    });
+    requestAnimationFrame(() => {
+      wrap.classList.add('visible');
+    });
+  }
+
+  function hide() {
+    wrap.classList.remove('visible');
+    setTimeout(() => { wrap.innerHTML = ''; }, 600);
+  }
+
+  function addRipple(btn, e) {
+    const rect = btn.getBoundingClientRect();
+    const r = document.createElement('span');
+    r.className = 'ripple';
+    const size = Math.max(rect.width, rect.height) * 2;
+    r.style.width  = size + 'px';
+    r.style.height = size + 'px';
+    r.style.left   = (e.clientX - rect.left - size / 2) + 'px';
+    r.style.top    = (e.clientY - rect.top  - size / 2) + 'px';
+    btn.appendChild(r);
+    setTimeout(() => r.remove(), 600);
+  }
+
+  // NO button flee logic
+  let fleeCount = 0;
+  function attachNoFlee(btn) {
+    btn.addEventListener('mousemove', () => {
+      if (fleeCount > 3) return;
+      fleeCount++;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const newX = Math.random() * (vw - 150);
+      const newY = Math.random() * (vh - 80);
+      btn.style.position = 'fixed';
+      btn.style.left  = newX + 'px';
+      btn.style.top   = newY + 'px';
+      btn.style.zIndex = 760;
+      pulseReactive();
+    });
+    btn.addEventListener('touchstart', e => {
+      e.preventDefault();
+      if (fleeCount > 3) return;
+      fleeCount++;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const newX = Math.random() * (vw - 150);
+      const newY = Math.random() * (vh - 80);
+      btn.style.position = 'fixed';
+      btn.style.left  = newX + 'px';
+      btn.style.top   = newY + 'px';
+      btn.style.zIndex = 760;
+      pulseReactive();
+    });
+  }
+
+  function pulseReactive() {
+    const overlay = document.getElementById('reactive-overlay');
+    overlay.classList.remove('pulse');
+    void overlay.offsetWidth;
+    overlay.classList.add('pulse');
+  }
+
+  return { show, hide, attachNoFlee, pulseReactive };
+})();
+
+/* ============================================================
+   7. STORY DATA — All scenes and dialogue lines
+   ============================================================ */
+const StoryData = {
+  scenes: [
+    // ─── SCENE 0: BLACK INTRO ────────────────────────────────
+    {
+      id: 'intro',
+      bg: 'intro',
+      particles: 'stars',
+      cinematic: false,
+      type: 'intro',  // handled by intro overlay
+    },
+
+    // ─── SCENE 1: FIRST FEELING ──────────────────────────────
+    {
+      id: 'feeling',
+      bg: 'feeling',
+      particles: 'stars',
+      cinematic: true,
+      label: 'Chapter I',
+      title: 'The Beginning',
+      dialogue: [
+        { speaker: '', text: 'I didn\'t realize when it started…' },
+        { speaker: '', text: 'There was no grand moment. No lightning. No sign.' },
+        { speaker: '', text: 'But slowly… you became important to me.' },
+        { speaker: '', text: 'More important than I ever expected.' },
+      ]
+    },
+
+    // ─── SCENE 2: REALIZATION ────────────────────────────────
+    {
+      id: 'realization',
+      bg: 'realization',
+      particles: 'petals',
+      cinematic: true,
+      label: 'Chapter II',
+      title: 'The Realization',
+      dialogue: [
+        { speaker: '', text: 'You changed things inside me… without even trying.' },
+        { speaker: '', text: 'Without even knowing.' },
+        { speaker: '', text: 'You became my peace.' },
+        { speaker: '', text: 'In a world full of noise… you were my quiet.' },
+      ]
+    },
+
+    // ─── SCENE 3: EMOTIONAL BUILD ────────────────────────────
+    {
+      id: 'emotion',
+      bg: 'emotion',
+      particles: 'petals',
+      cinematic: true,
+      label: 'Chapter III',
+      title: 'The Feeling',
+      dialogue: [
+        { speaker: '', text: 'I started imagining a future…' },
+        { speaker: '', text: 'Days I hadn\'t lived yet. Moments not yet made.' },
+        { speaker: '', text: 'And somehow… you were always in it.' },
+        { speaker: '', text: 'Every single time.' },
+      ]
+    },
+
+    // ─── SCENE 4: REALITY CHECK ──────────────────────────────
+    {
+      id: 'reality',
+      bg: 'reality',
+      particles: 'stars',
+      cinematic: true,
+      label: 'Chapter IV',
+      title: 'The Truth',
+      dialogue: [
+        { speaker: '', text: 'Life won\'t always be easy…' },
+        { speaker: '', text: 'There will be difficult days.' },
+        { speaker: '', text: 'Days when everything feels heavy.' },
+        { speaker: '', text: 'But even then…' },
+        { speaker: '', text: 'I would still choose you.' },
+        { speaker: '', text: 'Again and again. Every single time.' },
+      ]
+    },
+
+    // ─── SCENE 5: PLAYER CHOICE ──────────────────────────────
+    {
+      id: 'choice',
+      bg: 'choice',
+      particles: 'stars',
+      cinematic: false,
+      label: 'Chapter V',
+      title: 'A Moment',
+      type: 'choice-scene',
+      dialogue: [
+        { speaker: '', text: 'If life were a story… and you could choose your path…' },
+        { speaker: '', text: 'What would you choose?' },
+      ],
+      choices: [
+        { label: 'Stay ❤️', cls: 'stay' },
+        { label: 'Leave', cls: 'leave' },
+      ]
+    },
+
+    // ─── SCENE 6: DEEP FEELINGS ──────────────────────────────
+    {
+      id: 'deep',
+      bg: 'deep',
+      particles: 'hearts',
+      cinematic: true,
+      label: 'Chapter VI',
+      title: 'What You Are to Me',
+      dialogue: [
+        { speaker: '', text: 'You are not just someone I love…' },
+        { speaker: '', text: 'You are my comfort… my strength… my happiness.' },
+        { speaker: '', text: 'My Lady…' },
+        { speaker: '', text: 'My Wifey…' },
+        { speaker: '', text: 'My Shinobu…' },
+        { speaker: '', text: 'My Queen…' },
+        { speaker: '', text: 'My Everything.' },
+      ]
+    },
+
+    // ─── SCENE 7: FINAL BUILDUP ──────────────────────────────
+    {
+      id: 'buildup',
+      bg: 'buildup',
+      particles: 'petals',
+      cinematic: true,
+      label: 'Chapter VII',
+      title: 'What I Want',
+      dialogue: [
+        { speaker: '', text: 'I don\'t want a perfect life…' },
+        { speaker: '', text: 'Perfect is a word for things that don\'t breathe.' },
+        { speaker: '', text: 'I want a real life…' },
+        { speaker: '', text: 'Messy, beautiful, honest…' },
+        { speaker: '', text: 'With you.' },
+      ]
+    },
+
+    // ─── SCENE 8: THE QUESTION ────────────────────────────────
+    {
+      id: 'question',
+      bg: 'question',
+      particles: 'petals',
+      cinematic: false,
+      type: 'question-scene',
+    },
+  ]
+};
+
+/* ============================================================
+   8. PROGRESS TRACKER
+   ============================================================ */
+const ProgressTracker = (() => {
+  const wrap = document.getElementById('progress-bar-wrap');
+  const bar  = document.getElementById('progress-bar');
+  const TOTAL_SCENES = StoryData.scenes.length + 1; // +1 for ending
+
+  function update(sceneIndex) {
+    wrap.classList.add('visible');
+    const pct = Math.round((sceneIndex / TOTAL_SCENES) * 100);
+    bar.style.width = pct + '%';
+  }
+
+  return { update };
+})();
+
+/* ============================================================
+   9. GAME CONTROLLER — Master Orchestrator
+   ============================================================ */
+const GameController = (() => {
+  let currentScene = 0;
+  let noClickCount = 0;
+
+  // ─── DOM Helpers ────────────────────────────────────────────
+  const loadingScreen = document.getElementById('loading-screen');
+  const loadingBar    = document.getElementById('loading-bar-inner');
+  const intrOvrl      = document.getElementById('intro-overlay');
+  const endScreen     = document.getElementById('ending-screen');
+  const questionOverlay = document.getElementById('question-overlay');
+  const noMessage     = document.getElementById('no-message');
+  const btnContinue   = document.getElementById('btn-continue-story');
+  const audioBtn      = document.getElementById('audio-btn');
+  const flashEl       = document.getElementById('flash');
+
+  // ─── Audio button ───────────────────────────────────────────
+  audioBtn.addEventListener('click', () => {
+    AudioEngine.toggle();
+    audioBtn.textContent = AudioEngine.isMuted() ? '🔇' : '🎵';
+  });
+
+  // ─── Loading sequence ────────────────────────────────────────
+  async function init() {
+    // Simulate asset loading
+    for (let i = 0; i <= 100; i += Math.floor(Math.random() * 18 + 7)) {
+      loadingBar.style.width = Math.min(i, 100) + '%';
+      await delay(Math.random() * 160 + 80);
+    }
+    loadingBar.style.width = '100%';
+    await delay(500);
+    loadingScreen.classList.add('fade-out');
+    await delay(1300);
+    loadingScreen.style.display = 'none';
+
+    // Start particle engine
+    ParticleEngine.start();
+
+    // Start music
+    AudioEngine.start();
+
+    // Begin story
+    await playIntroScene();
+  }
+
+  // ─── INTRO SCENE ─────────────────────────────────────────────
+  async function playIntroScene() {
+    await SceneManager.transitionTo('intro', 800);
+
+    // Line 1
+    await showIntroLine('il-1', 0);
+    await delay(2000);
+    // Line 2
+    await showIntroLine('il-2', 200);
+    await delay(2200);
+    // Hide 1 & 2, show line 3
+    hideIntroLine('il-1');
+    hideIntroLine('il-2');
+    await delay(500);
+    await showIntroLine('il-3', 0);
+    await delay(2000);
+    // Line 4 — the name
+    await showIntroLine('il-4', 300);
+    await delay(2800);
+
+    // Flash transition
+    flashEl.classList.add('on');
+    await delay(200);
+    flashEl.classList.remove('on');
+
+    // Hide intro
+    hideAllIntroLines();
+    await delay(300);
+
+    // Advance to scene index 0 (feeling)
+    currentScene = 0;
+    await playScene(currentScene);
+  }
+
+  function showIntroLine(id, delayMs) {
+    return new Promise(resolve => {
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('show');
+        resolve();
+      }, delayMs);
+    });
+  }
+  function hideIntroLine(id) {
+    const el = document.getElementById(id);
+    if (el) { el.classList.remove('show'); el.classList.add('hide'); }
+  }
+  function hideAllIntroLines() {
+    document.querySelectorAll('.intro-line').forEach(el => {
+      el.classList.remove('show', 'hide');
+    });
+  }
+
+  // ─── SCENE PLAYER ────────────────────────────────────────────
+  async function playScene(idx) {
+    if (idx >= StoryData.scenes.length) {
+      // Should not happen normally
+      return;
+    }
+    const scene = StoryData.scenes[idx];
+    ProgressTracker.update(idx + 1);
+
+    // Transition background
+    await SceneManager.transitionTo(scene.bg);
+
+    // Set particles
+    ParticleEngine.setMode(scene.particles || 'stars');
+
+    // Cinematic bars
+    if (scene.cinematic) {
+      document.body.classList.add('cinematic-mode');
+    } else {
+      document.body.classList.remove('cinematic-mode');
+    }
+
+    // Show scene title (if has label/title)
+    if (scene.label && scene.title) {
+      await SceneManager.showSceneTitle(scene.label, scene.title, 2600);
+    }
+
+    // Decide scene type
+    if (scene.type === 'question-scene') {
+      await playQuestionScene();
+    } else if (scene.type === 'choice-scene') {
+      await playChoiceScene(scene);
+    } else {
+      await playDialogueScene(scene);
+    }
+  }
+
+  // ─── DIALOGUE SCENE ──────────────────────────────────────────
+  function playDialogueScene(scene) {
+    return new Promise(resolve => {
+      DialogueSystem.play(scene.dialogue || [], () => {
+        // Flash between scenes
+        flashEl.classList.add('on');
+        setTimeout(() => {
+          flashEl.classList.remove('on');
+          currentScene++;
+          resolve();
+          if (currentScene < StoryData.scenes.length) {
+            playScene(currentScene);
+          }
+        }, 200);
+      });
+    });
+  }
+
+  // ─── CHOICE SCENE ────────────────────────────────────────────
+  function playChoiceScene(scene) {
+    return new Promise(resolve => {
+      // First show dialogue
+      DialogueSystem.play(scene.dialogue || [], () => {
+        // Show choices after dialogue
+        ChoiceSystem.show([
+          {
+            label: 'Stay ❤️',
+            cls: 'stay',
+            action: () => {
+              currentScene++;
+              resolve();
+              playScene(currentScene);
+            }
+          },
+          {
+            label: 'Leave',
+            cls: 'leave',
+            action: () => {
+              showLeaveMessage(resolve);
+            }
+          }
+        ]);
+      });
+    });
+  }
+
+  function showLeaveMessage(resolve) {
+    noMessage.style.display = 'block';
+    requestAnimationFrame(() => {
+      noMessage.classList.add('visible');
+    });
+    ChoiceSystem.pulseReactive();
+
+    btnContinue.onclick = () => {
+      noMessage.classList.remove('visible');
+      setTimeout(() => {
+        noMessage.style.display = 'none';
+        currentScene++;
+        resolve();
+        playScene(currentScene);
+      }, 600);
+    };
+  }
+
+  // ─── QUESTION SCENE ──────────────────────────────────────────
+  async function playQuestionScene() {
+    DialogueSystem.hide();
+    document.body.classList.remove('cinematic-mode');
+
+    // Show cinematic question
+    await delay(600);
+    questionOverlay.classList.add('visible');
+    await delay(2200);
+
+    // Show choices
+    ChoiceSystem.show([
+      {
+        label: 'YES ❤️',
+        cls: 'yes',
+        action: () => {
+          questionOverlay.classList.remove('visible');
+          triggerYesEnding();
+        }
+      },
+      {
+        label: 'ALWAYS ❤️',
+        cls: 'always',
+        action: () => {
+          questionOverlay.classList.remove('visible');
+          triggerYesEnding();
+        }
+      },
+      {
+        label: 'NO 😢',
+        cls: 'no',
+        action: playfulNo
+      }
+    ]);
+
+    // Attach flee logic to NO button after render
+    requestAnimationFrame(() => {
+      const noBtn = document.querySelector('.choice-btn.no');
+      if (noBtn) ChoiceSystem.attachNoFlee(noBtn);
+    });
+  }
+
+  // ─── PLAYFUL NO ──────────────────────────────────────────────
+  function playfulNo() {
+    noClickCount++;
+    ChoiceSystem.pulseReactive();
+
+    if (noClickCount >= 3) {
+      // Give up and show message anyway
+      noMessage.querySelector('p').innerHTML = 'Okay okay… I can\'t let you leave.<br>Let\'s keep going. ❤️';
+      noMessage.style.display = 'block';
+      requestAnimationFrame(() => noMessage.classList.add('visible'));
+      btnContinue.textContent = 'Yes, let\'s go →';
+      btnContinue.onclick = () => {
+        noMessage.classList.remove('visible');
+        ChoiceSystem.hide();
+        questionOverlay.classList.remove('visible');
+        setTimeout(() => {
+          noMessage.style.display = 'none';
+          triggerYesEnding();
+        }, 600);
+      };
+    } else {
+      // Playful reaction
+      const messages = [
+        { icon: '🥺', text: 'Wait… are you sure? Look at me…<br>Really sure?' },
+        { icon: '😢', text: 'That button… it keeps running away.<br>Maybe that\'s a sign?' },
+        { icon: '💔', text: 'My heart just skipped a beat...<br>Let\'s try that again.' }
+      ];
+      const m = messages[noClickCount - 1] || messages[0];
+      noMessage.querySelector('.nm-icon').textContent = m.icon;
+      noMessage.querySelector('p').innerHTML = m.text;
+      noMessage.style.display = 'block';
+      requestAnimationFrame(() => noMessage.classList.add('visible'));
+      btnContinue.textContent = 'Continue →';
+      btnContinue.onclick = () => {
+        noMessage.classList.remove('visible');
+        setTimeout(() => {
+          noMessage.style.display = 'none';
+        }, 600);
+      };
+    }
+  }
+
+  // ─── YES ENDING ──────────────────────────────────────────────
+  async function triggerYesEnding() {
+    ChoiceSystem.hide();
+    await SceneManager.transitionTo('ending', 1000);
+    ParticleEngine.setMode('hearts');
+    document.body.classList.remove('cinematic-mode');
+
+    // Burst particles
+    await delay(400);
+    ParticleEngine.fireBurst(window.innerWidth / 2, window.innerHeight / 2);
+    await delay(300);
+    ParticleEngine.fireBurst(window.innerWidth * 0.3, window.innerHeight * 0.4);
+    ParticleEngine.fireBurst(window.innerWidth * 0.7, window.innerHeight * 0.4);
+
+    // Bloom flash
+    flashEl.classList.add('on');
+    await delay(350);
+    flashEl.classList.remove('on');
+
+    // Show ending screen
+    endScreen.classList.add('visible');
+    ProgressTracker.update(StoryData.scenes.length + 1);
+
+    // Rain hearts from top
+    startHeartRain();
+
+    // Continue burst volleys
+    setTimeout(() => ParticleEngine.fireBurst(window.innerWidth * 0.5, window.innerHeight * 0.3), 1500);
+    setTimeout(() => ParticleEngine.fireBurst(window.innerWidth * 0.2, window.innerHeight * 0.6), 2500);
+    setTimeout(() => ParticleEngine.fireBurst(window.innerWidth * 0.8, window.innerHeight * 0.5), 3500);
+  }
+
+  function startHeartRain() {
+    const hearts = ['❤️', '💕', '💖', '💗', '💓', '🌹', '✨'];
+    let count = 0;
+    function drop() {
+      if (count > 80) return;
+      count++;
+      const h = document.createElement('div');
+      h.className = 'heart-rain';
+      h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+      h.style.left = (Math.random() * 100) + 'vw';
+      h.style.fontSize = (Math.random() * 18 + 10) + 'px';
+      const dur = Math.random() * 4000 + 4000;
+      h.style.animationDuration = dur + 'ms';
+      h.style.animationDelay = (Math.random() * 2000) + 'ms';
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), dur + 2500);
+      setTimeout(drop, Math.random() * 280 + 80);
+    }
+    drop();
+  }
+
+  // ─── Utility ─────────────────────────────────────────────────
+  function delay(ms) {
+    return new Promise(r => setTimeout(r, ms));
+  }
+
+  // ─── Public API ──────────────────────────────────────────────
+  return { init };
+})();
+
+/* ============================================================
+   FLOATING HEARTS in deep scene (DOM-based)
+   ============================================================ */
+function spawnDeepHearts() {
+  const container = document.getElementById('heart-field-container');
+  if (!container) return;
+  const symbols = ['❤️','💕','💗','💖'];
+  for (let i = 0; i < 18; i++) {
+    const h = document.createElement('div');
+    h.className = 'float-heart';
+    h.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    h.style.left = (Math.random() * 100) + '%';
+    h.style.bottom = (Math.random() * 40) + '%';
+    h.style.animationDelay = (Math.random() * 6) + 's';
+    h.style.animationDuration = (Math.random() * 4 + 4) + 's';
+    container.appendChild(h);
+  }
+}
+spawnDeepHearts();
+
+/* ============================================================
+   STAR FIELD — static decorative dots on bg
+   ============================================================ */
+function buildStarField(bgId, count) {
+  const bg = document.getElementById(bgId);
+  if (!bg) return;
+  const field = document.createElement('div');
+  field.className = 'particle-field';
+  for (let i = 0; i < count; i++) {
+    const d = document.createElement('div');
+    d.className = 'star-field-dot';
+    const size = Math.random() * 2 + 0.8;
+    d.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random() * 100}%;
+      top:${Math.random() * 100}%;
+      animation-duration:${Math.random() * 4 + 2}s;
+      animation-delay:${Math.random() * 5}s;
+      opacity:${Math.random() * 0.3 + 0.05};
+    `;
+    field.appendChild(d);
+  }
+  bg.appendChild(field);
+}
+
+['bg-feeling','bg-reality','bg-choice','bg-buildup'].forEach(id => buildStarField(id, 80));
+['bg-realization','bg-emotion','bg-deep'].forEach(id => buildStarField(id, 50));
+buildStarField('bg-question', 120);
+buildStarField('bg-ending', 140);
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  // Small delay to let fonts render
+  setTimeout(() => {
+    GameController.init();
+  }, 300);
+});
+
+/* ============================================================
+   PREVENT MOBILE ZOOM / SCROLL
+   ============================================================ */
+document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+document.addEventListener('contextmenu', e => e.preventDefault());
+</script>
+</body>
+</html>
